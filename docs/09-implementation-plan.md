@@ -192,6 +192,8 @@ Legend: **AC** = acceptance criteria (all must be true), **T** = required tests.
 **AC**
 - `platformctl smoke` green; OpenAPI diff against doc 04 reviewed; security tests (doc 07 §6) all present and green; a new dev reaches a successful Ollama-backed run in < 15 min from the README.
 
+*Status (2026-11-29): partially done* (M7 is still deferred, so M9 ran before it). Done: prod secret/TLS checks, HTTP body limit and security headers, Prometheus metrics, leader-elected reconciler + system-client alert (FGAP fallback), worker housekeeping, `platformctl retention`, runbooks (secret rotation, disable agent, compromised agent, Ollama capacity, retention, monitoring), User Guide and Use cases. `platformctl smoke` passed on the hardened build (`scripts/smoke-stack.sh --model qwen2.5:3b`). Open: OpenAPI generation (so no diff against doc 04 yet) and the FGAP v2 spike. Details in doc 10 §3 (M9).
+
 ---
 
 ## Test strategy summary

@@ -12,6 +12,7 @@ pub mod error;
 pub mod events;
 pub mod health;
 pub mod ids;
+pub mod metrics;
 pub mod scores;
 pub mod secret;
 pub mod server;

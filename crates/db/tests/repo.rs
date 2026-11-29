@@ -284,3 +284,37 @@ async fn audit_log_is_append_only_for_the_app_role() {
     app.close().await.unwrap();
     drop_db(&url).await;
 }
+
+#[tokio::test]
+#[ignore = "needs Postgres"]
+async fn housekeeping_purges_only_expired_rows() {
+    use platform_db::housekeeping as hk;
+    use std::time::Duration;
+    let (pool, url) = fresh("hk").await;
+    pool.execute(
+        "INSERT INTO platform.idempotency_keys (principal_sub, endpoint, key, body_hash, created_at)
+         VALUES ('u', 'POST /v1/runs', 'old', 'h', now() - interval '25 hours'),
+                ('u', 'POST /v1/runs', 'new', 'h', now());
+         INSERT INTO platform.jobs_dead (id, queue, kind, payload, attempts, created_at, died_at)
+         VALUES (1, 'scoring', 'judge_run', '{}', 5, now(), now() - interval '31 days'),
+                (2, 'scoring', 'judge_run', '{}', 5, now(), now());
+         INSERT INTO platform.jobs (queue, kind, payload, max_attempts)
+         VALUES ('runs', 'run', '{}', 1), ('runs', 'run', '{}', 1), ('scoring', 'x', '{}', 1);",
+    )
+    .await
+    .unwrap();
+    let day = Duration::from_secs(86_400);
+    assert_eq!(hk::purge_idempotency_keys(&pool, day).await.unwrap(), 1);
+    assert_eq!(hk::purge_dead_jobs(&pool, 30 * day).await.unwrap(), 1);
+    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM platform.idempotency_keys")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(left, 1);
+    let (ready, dead) = hk::queue_depths(&pool).await.unwrap();
+    assert_eq!(dead, 1);
+    let runs = ready.iter().find(|(q, _)| q == "runs").unwrap().1;
+    assert_eq!(runs, 2);
+    pool.close().await;
+    drop_db(&url).await;
+}

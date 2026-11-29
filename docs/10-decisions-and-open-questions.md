@@ -219,3 +219,22 @@ Full results: [`docs/spikes/keycloak-token-exchange.md`](spikes/keycloak-token-e
 | Exchange error shapes (all `invalid_request` for a bad subject, `access_denied` for a wrong audience, `invalid_scope`, `unauthorized_client`, `invalid_client`). | Mapped in `crates/auth::token_exchange` to `401` / `422` / `502` (spike table). |
 | Logs: the delegated token is held only as `Secret` (redacted `Debug`/`Display`), and Keycloak's `error_description` (logged on failure) never echoes it. | No log-scraping test; Postgres, Redis-after-run and trace absence are asserted by the e2e test. |
 
+### M9 — hardening (2026-11-29, partial)
+
+M7 is still deferred (no Anthropic key), so hardening ran before it.
+
+| Finding / decision | Effect |
+|--------------------|--------|
+| **Prod config guard rails** | `PLATFORM_ENV=prod` rejects dev placeholders (`dev-…`, `__GENERATE…`), secrets under 16 chars (incl. DB/Redis URL passwords), a constant-pattern KEK, non-`https` `KEYCLOAK_ISSUER`/`PUBLIC_BASE_URL`, and Swagger UI. Messages name the variable, never the value (doc 07 §4). |
+| **HTTP hardening** in `server::with_standard_layers` | 1 MiB body limit (`413`, problem+json through `ApiJson`), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, restrictive CSP, `Cache-Control: no-store` unless a handler set one (SSE). |
+| **Metrics: in-house registry** (`crates/core::metrics`) instead of `metrics` + `metrics-exporter-prometheus` | Same reasoning as ADR-010's exporter: counters and gauges are about 150 lines; no new dependencies to vet. `/metrics` on the gateway and worker admin ports always; on the API only with `API_METRICS_ENABLED` (default off in prod, since the port is public). Label values come from bounded sets: the gateway labels `tool` only on allowed calls, because tool names in denied requests are caller-controlled. |
+| **Reconciler stays in the API**, now leader-elected (`pg_try_advisory_lock`) | Reverses the M4 plan to move it to the worker: only the API holds `KEYCLOAK_PROVISIONER_CLIENT_SECRET`, and moving the reconciler would give the worker (which runs untrusted model output) client-management rights. With N API replicas only one reconciles. |
+| **FGAP v2 not adopted; fallback alert implemented** | Every API replica fingerprints security-relevant fields of the three system clients and alerts on change (doc 02 §9). Limits: the baseline is per process (reset on restart), it polls every 5 min, and it doesn't say who made the change (use Keycloak admin events). FGAP v2 still needs a spike that keeps M8's `allow_delegation` permission. |
+| **Retention split by DB privilege** | App-role housekeeping (idempotency keys 24 h, dead jobs 30 d) runs on the worker's sweeper leader. Content/audit/archived-agent retention is `platformctl retention`, which runs as `platform_migrator`, so the append-only grants on `run_messages`, `audit_log` and `tool_call_audit` stay intact (verified: migrator `DELETE` allowed, app role denied). Archived agents: Keycloak client deleted through the guarded provisioner, ciphertext wiped, `identity.delete` audit row. |
+| **KEK rotation needs a window** | `SecretBox` holds one KEK, and ciphertexts with another `kek_id` fail. The runbook re-encrypts by rotating every agent's credentials with workers paused. Dual-KEK / KMS envelope encryption stays Phase 2 (ADR-009). |
+| Bug fixed: online judges written as `llm_judge:<rubric>` (the form doc 03 §1 documents) were skipped as unknown | `judges::find` accepts both `helpfulness` and `llm_judge:helpfulness`. |
+| `platformctl` help text: `login`'s description was attached to `migrate` | Fixed. |
+| **Open: OpenAPI** | `utoipa` generation (deferred since M2) is still missing, so the "OpenAPI diff vs doc 04" AC can't be met. Doc 04 carries a status note; the User Guide documents the API as implemented. |
+| Verification | Unit tests, clippy, every live suite (`--ignored` api, db, gateway, worker, queue against the compose stack) and `scripts/smoke-stack.sh --model qwen2.5:3b` (real Ollama: calculator, `http_fetch`, delegated run, Langfuse trace + scores, kill switch) pass on the hardened build. |
+| Docs | New `docs/guide/` (User Guide, Use cases) and runbooks: secret rotation, disable agent, compromised agent/system-client alert, Ollama capacity, retention, monitoring. |
+

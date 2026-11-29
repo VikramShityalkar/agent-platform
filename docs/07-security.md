@@ -31,7 +31,7 @@
 | T3 | **Agent secret leak** | AES-256-GCM at rest with KEK from env/KMS; decrypt only in worker; never returned by API; rotation endpoint; Keycloak admin events monitored |
 | T4 | **Disabled agent keeps acting** | Keycloak client disabled (no new tokens) + gateway status check with ≤30 s cache + pub/sub bust → effective revocation ≤ 30 s, typically instant |
 | T5 | **Confused deputy** in delegated mode (agent uses user's broader rights) | Dual-token check: agent scope **and** delegated token scope **and** tool delegation policy; delegated token downscoped at exchange |
-| T6 | **Provisioner over-privilege** (`manage-clients` can modify `platform-api`) | FGAP v2 restriction if supported; code-level guard (`agent-` prefix + `platform.managed`); alert on admin events touching non-agent clients (doc 02 §9) |
+| T6 | **Provisioner over-privilege** (`manage-clients` can modify `platform-api`) | Code-level guard (`agent-` prefix + `platform.managed`); **system-client fingerprint alert** in the API reconciler (`keycloak_system_client_changes_total`, M9) plus Keycloak admin events; FGAP v2 restriction still to evaluate (doc 02 §9, doc 10 M9) |
 | T7 | **SSRF** via `http_fetch` / HTTP tools | HTTPS only, domain allowlist, DNS resolution + private-range block (incl. 169.254.169.254, ::1, fc00::/7), redirect re-validation, response size/time caps; registered HTTP tool URLs restricted by `TOOL_HTTP_URL_ALLOWLIST` |
 | T8 | **Cost / resource DoS** | Per-run limits (turns, tokens, tool calls, time, cost); per-agent concurrency; per-principal submission rate limits; evaluation concurrency caps |
 | T9 | **Horizontal privilege escalation** (operator reading others' runs) | Central `can()` policy, ownership checks, 404-on-forbidden for owned resources; exhaustive policy unit tests |
@@ -52,13 +52,14 @@
 | `KEYCLOAK_PROVISIONER_SECRET`, `KEYCLOAK_PLATFORM_API_SECRET` | realm import placeholders `dev-…` | rotated, secret manager |
 | Langfuse keys | `LANGFUSE_INIT_*` | secret manager |
 
-Rules: `.env` and `*.local.*` in `.gitignore`; `.env.example` with placeholders only; startup fails if `PLATFORM_ENV=prod` and any secret starts with `dev-`.
+Rules: `.env` and `*.local.*` in `.gitignore`; `.env.example` with placeholders only. With `PLATFORM_ENV=prod`, startup fails (M9, `crates/core::config`) if a secret (`KEYCLOAK_*_SECRET`, `LANGFUSE_SECRET_KEY`, `OLLAMA_AUTH_HEADER`, the `DATABASE_URL`/`REDIS_URL` passwords) starts with `dev-`, still contains a `__GENERATE…` placeholder, or is shorter than 16 characters; if `AGENT_SECRET_KEK` is a constant byte pattern; if `KEYCLOAK_ISSUER` or `PUBLIC_BASE_URL` is not `https`; or if Swagger UI is enabled. Problems name the variable, never the value. Rotation: [runbooks/secret-rotation.md](runbooks/secret-rotation.md).
 
 ## 5. Network
 
 - Only platform-api (and Keycloak/Langfuse UIs) exposed publicly. tool-gateway, worker, Redis, Postgres internal-only.
 - Worker egress: Ollama (internal), Claude API (only if enabled), Keycloak, tool-gateway, Langfuse. Gateway egress: allowlisted external hosts.
 - TLS everywhere outside the local compose network.
+- HTTP layer (M9, all services): request bodies over 1 MiB → `413`; responses carry `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` and `Cache-Control: no-store` (SSE keeps `no-cache`). `/metrics` is unauthenticated: always on the internal gateway and worker admin ports, on the public API port only with `API_METRICS_ENABLED` (off by default in prod).
 
 ## 6. Security testing requirements (part of DoD)
 

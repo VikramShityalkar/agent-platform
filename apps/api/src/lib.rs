@@ -53,12 +53,16 @@ pub struct AppState {
     pub rate_limit_runs_per_min: u32,
     pub langfuse_ui_url: String,
     pub langfuse_project_id: Option<String>,
+    /// Serve `/metrics` (`API_METRICS_ENABLED`; off in prod by default).
+    pub metrics_enabled: bool,
     /// Langfuse REST (datasets; doc 06 §5). `None` when Langfuse is disabled.
     pub langfuse: Option<platform_observability::LangfuseApi>,
     /// Delegated runs (doc 02 §7, M8). `None` without `KEYCLOAK_PLATFORM_API_CLIENT_SECRET`.
     pub exchanger: Option<Arc<TokenExchanger>>,
     /// Audience of delegated tokens (`tool-gateway`).
     pub gateway_audience: String,
+    /// Keycloak system clients watched by the FGAP fallback alert (`reconcile`).
+    pub system_clients: Vec<String>,
 }
 
 impl AppState {
@@ -135,6 +139,11 @@ impl AppState {
                 ))
             }),
             gateway_audience: config.keycloak.gateway_audience.clone(),
+            system_clients: vec![
+                config.keycloak.api_audience.clone(),
+                config.keycloak.gateway_audience.clone(),
+                config.keycloak.provisioner_client_id.clone(),
+            ],
             tokens: Arc::new(AgentTokenClient::new(http, config.keycloak.token_url())),
             model_defaults: ModelDefaults {
                 default_provider: config.default_provider,
@@ -153,6 +162,7 @@ impl AppState {
             rate_limit_runs_per_min: config.rate_limit_runs_per_min,
             langfuse_ui_url: config.langfuse.ui_url.as_str().to_owned(),
             langfuse_project_id: config.langfuse.project_id.clone(),
+            metrics_enabled: config.api_metrics_enabled,
             langfuse: match (&config.langfuse.public_key, &config.langfuse.secret_key) {
                 (Some(pk), Some(sk)) if config.langfuse.enabled => Some(
                     platform_observability::LangfuseApi::new(
@@ -259,9 +269,13 @@ pub fn app(readiness: Readiness, state: AppState) -> Router {
         )
         .route("/threads/{thread_id}/messages", get(runs::thread_messages))
         .route("/providers", get(providers::list))
-        .route("/providers/{provider}/models", get(providers::models))
-        .with_state(state);
-    server::with_standard_layers(health::router(readiness).nest("/v1", v1))
+        .route("/providers/{provider}/models", get(providers::models));
+    let metrics_enabled = state.metrics_enabled;
+    let mut root = health::router(readiness).nest("/v1", v1.with_state(state));
+    if metrics_enabled {
+        root = root.merge(platform_core::metrics::router());
+    }
+    server::with_standard_layers(platform_core::metrics::http_layer(root, "platform-api"))
 }
 
 /// Map repository errors: unexpected ones are logged and become 500.

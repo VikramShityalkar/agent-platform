@@ -244,8 +244,14 @@ pub fn all() -> Vec<&'static dyn Judge> {
     JUDGES.iter().map(|j| *j as &dyn Judge).collect()
 }
 
+/// Look a judge up by rubric. Accepts the bare rubric (`helpfulness`) and the
+/// judge id form used in agent configs and docs (`llm_judge:helpfulness`).
 #[must_use]
 pub fn find(rubric: &str) -> Option<&'static dyn Judge> {
+    let rubric = rubric
+        .strip_prefix(LLM_JUDGE)
+        .and_then(|r| r.strip_prefix(':'))
+        .unwrap_or(rubric);
     JUDGES
         .iter()
         .find(|j| j.name == rubric)
@@ -519,6 +525,11 @@ mod tests {
         assert!(parse_verdict(h, r#"{"score": 6, "reasoning": "x"}"#).is_err());
         assert!((h.normalize(4.0) - 0.75).abs() < 1e-9);
         assert!(find("vibes").is_none());
+        assert_eq!(
+            find("llm_judge:helpfulness").unwrap().score_name(),
+            "helpfulness"
+        );
+        assert!(find("llm_judge:vibes").is_none());
     }
 
     #[tokio::test]

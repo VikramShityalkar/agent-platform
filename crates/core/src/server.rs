@@ -3,7 +3,14 @@
 
 use std::{net::SocketAddr, time::Duration};
 
-use axum::{Router, http::HeaderName, middleware};
+use axum::{
+    Router,
+    body::Body,
+    extract::{DefaultBodyLimit, Request},
+    http::{HeaderName, HeaderValue, header},
+    middleware::{self, Next},
+    response::Response,
+};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpStream,
@@ -35,13 +42,40 @@ impl MakeRequestId for MakeTypedRequestId {
     }
 }
 
+/// Largest accepted request body (M9 hardening). Every request DTO is far smaller;
+/// bigger bodies get `413` before any handler parses them.
+pub const MAX_BODY_BYTES: usize = 1024 * 1024;
+
+/// Defensive response headers for a JSON API (M9). Existing values win, so SSE's
+/// `Cache-Control: no-cache` is kept.
+async fn security_headers(req: Request<Body>, next: Next) -> Response {
+    let mut res = next.run(req).await;
+    let h = res.headers_mut();
+    for (name, value) in [
+        (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        (header::X_FRAME_OPTIONS, "DENY"),
+        (header::REFERRER_POLICY, "no-referrer"),
+        (header::CACHE_CONTROL, "no-store"),
+        (
+            header::CONTENT_SECURITY_POLICY,
+            "default-src 'none'; frame-ancestors 'none'",
+        ),
+    ] {
+        h.entry(name).or_insert(HeaderValue::from_static(value));
+    }
+    res
+}
+
 /// Add the standard layers: request id (set + propagate), tracing span with
-/// `request_id`, problem+json enrichment and a problem+json 404 fallback.
+/// `request_id`, problem+json enrichment, a problem+json 404 fallback, the body
+/// size limit and security headers.
 pub fn with_standard_layers(router: Router) -> Router {
     let header = HeaderName::from_static(REQUEST_ID_HEADER);
     router
         .fallback(|| async { ApiError::not_found() })
+        .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
         .layer(middleware::from_fn(problem_layer))
+        .layer(middleware::from_fn(security_headers))
         .layer(
             TraceLayer::new_for_http().make_span_with(|req: &axum::http::Request<_>| {
                 let request_id = req
@@ -173,6 +207,60 @@ mod tests {
         assert_eq!(json["code"], "not_found");
         assert_eq!(json["instance"], "/nope");
         assert_eq!(json["request_id"], rid);
+    }
+
+    #[tokio::test]
+    async fn sets_security_headers_but_keeps_existing_ones() {
+        let app = with_standard_layers(Router::new().route("/x", get(|| async { "ok" })).route(
+            "/sse",
+            get(|| async { ([(header::CACHE_CONTROL, "no-cache")], "data") }),
+        ));
+        let res = app
+            .clone()
+            .oneshot(Request::builder().uri("/x").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let h = res.headers();
+        assert_eq!(h[header::X_CONTENT_TYPE_OPTIONS], "nosniff");
+        assert_eq!(h[header::X_FRAME_OPTIONS], "DENY");
+        assert_eq!(h[header::CACHE_CONTROL], "no-store");
+        assert!(h.contains_key(header::CONTENT_SECURITY_POLICY));
+        let res = app
+            .oneshot(Request::builder().uri("/sse").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(res.headers()[header::CACHE_CONTROL], "no-cache");
+    }
+
+    #[tokio::test]
+    async fn rejects_oversized_bodies_with_413() {
+        let app = with_standard_layers(Router::new().route(
+            "/echo",
+            axum::routing::post(|body: axum::body::Bytes| async move { body.len().to_string() }),
+        ));
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/echo")
+                    .body(Body::from(vec![b'a'; 1024]))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        let res = app
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/echo")
+                    .body(Body::from(vec![b'a'; MAX_BODY_BYTES + 1]))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::PAYLOAD_TOO_LARGE);
     }
 
     #[tokio::test]

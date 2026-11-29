@@ -231,3 +231,8 @@ Redis holds nothing that can't be lost: queues and run state are in Postgres. Pe
 | archived agents | identity client deleted from Keycloak 30 days after archive |
 | Redis streams | 24 h |
 | Langfuse | governed by Langfuse retention setting (set to match 90 days) |
+| idempotency_keys | 24 h |
+| jobs_dead | 30 days |
+| outbox (delivered) | 7 days |
+
+Implemented at M9 ([runbooks/retention.md](runbooks/retention.md)): the worker's sweeper leader purges `idempotency_keys` and `jobs_dead` hourly as `platform_app`. Content, audit and archived-agent retention run as `platform_migrator` through `platformctl retention` (scheduled daily), because `run_messages`, `audit_log` and `tool_call_audit` are append-only for the application role. `runs.input`/`output` are kept with the run row.

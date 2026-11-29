@@ -1013,6 +1013,24 @@ impl Executor {
             Err(e) => tracing::error!(%run_id, error = %e, "cannot finalize run"),
         }
         tracing::info!(%run_id, status, turns = c.turns, tool_calls = c.tool_calls, "run finished");
+        let code = error
+            .as_ref()
+            .and_then(|e| e["code"].as_str())
+            .unwrap_or("");
+        platform_core::metrics::inc("runs_finished_total", &[("status", status), ("code", code)]);
+        #[allow(clippy::cast_precision_loss)]
+        {
+            platform_core::metrics::add(
+                "llm_tokens_total",
+                &[("direction", "input")],
+                c.usage.input_tokens as f64,
+            );
+            platform_core::metrics::add(
+                "llm_tokens_total",
+                &[("direction", "output")],
+                c.usage.output_tokens as f64,
+            );
+        }
         if let Some(t) = &trace {
             let err = error.as_ref().map(|e| {
                 (

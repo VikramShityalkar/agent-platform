@@ -1180,3 +1180,27 @@ async fn reconciler_fixes_drift() {
     assert_eq!(e.kc.client_rep(&uuid).await.unwrap()["enabled"], false);
     e.cleanup(&[&id]).await;
 }
+
+#[tokio::test]
+#[ignore = "needs the compose stack"]
+async fn system_client_alert_baselines_without_false_positives() {
+    // FGAP fallback (doc 02 §9, M9): the provisioner can read all three system
+    // clients, and an unchanged realm reports no change on the second pass.
+    let e = env().await;
+    let mut baseline = reconcile::SystemBaseline::new();
+    assert!(
+        reconcile::check_system_clients(&e.state, &mut baseline)
+            .await
+            .is_empty()
+    );
+    assert_eq!(baseline.len(), 3, "{:?}", baseline.keys());
+    for fields in baseline.values() {
+        assert!(!fields.contains_key("secret"));
+        assert_eq!(fields["enabled"], true);
+    }
+    assert!(
+        reconcile::check_system_clients(&e.state, &mut baseline)
+            .await
+            .is_empty()
+    );
+}

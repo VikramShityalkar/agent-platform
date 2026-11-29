@@ -17,6 +17,12 @@ pub const LEASE: Duration = Duration::from_secs(30);
 pub const HEARTBEAT: Duration = Duration::from_secs(10);
 pub const SWEEP_EVERY: Duration = Duration::from_secs(15);
 pub const SWEEPER_LOCK: i64 = 0x5157_4545_5052; // arbitrary, stable advisory-lock key
+/// Housekeeping cadence on the sweeper leader (M9).
+pub const HOUSEKEEPING_EVERY: Duration = Duration::from_secs(3600);
+/// Idempotency keys are replayable for 24 h (doc 04 §2.4, doc 05).
+pub const IDEMPOTENCY_TTL: Duration = Duration::from_secs(24 * 3600);
+/// Dead-lettered jobs stay inspectable for 30 days.
+pub const DEAD_JOB_TTL: Duration = Duration::from_secs(30 * 86_400);
 
 /// One claim loop: claim → (per-agent concurrency) → execute with heartbeats → complete.
 pub async fn claim_loop(exec: Executor, stop: CancellationToken, root: CancellationToken) {
@@ -115,6 +121,7 @@ pub fn spawn_control_listener(redis_url: String, inflight: Inflight) {
 /// with `worker_shutdown` — never re-executed (doc 03 §3).
 pub fn spawn_sweeper(pool: PgPool, redis: Option<redis::Client>, stop: CancellationToken) {
     tokio::spawn(async move {
+        let mut last_housekeeping: Option<std::time::Instant> = None;
         loop {
             tokio::select! {
                 () = stop.cancelled() => return,
@@ -132,12 +139,62 @@ pub fn spawn_sweeper(pool: PgPool, redis: Option<redis::Client>, stop: Cancellat
                 continue;
             }
             sweep_once(&pool, redis.as_ref()).await;
+            queue_gauges(&pool).await;
+            if last_housekeeping.is_none_or(|t| t.elapsed() >= HOUSEKEEPING_EVERY) {
+                housekeeping(&pool).await;
+                last_housekeeping = Some(std::time::Instant::now());
+            }
             let _ = sqlx::query("SELECT pg_advisory_unlock($1)")
                 .bind(SWEEPER_LOCK)
                 .execute(&mut *conn)
                 .await;
         }
     });
+}
+
+/// Publish `jobs_ready{queue}` and `jobs_dead` (cheap counts on the leader only).
+async fn queue_gauges(pool: &PgPool) {
+    use platform_core::metrics;
+    match platform_db::housekeeping::queue_depths(pool).await {
+        Ok((ready, dead)) => {
+            for q in ["runs", "evaluations", "scoring", "maintenance"] {
+                let n = ready
+                    .iter()
+                    .find(|(name, _)| name == q)
+                    .map_or(0, |(_, n)| *n);
+                #[allow(clippy::cast_precision_loss)]
+                metrics::set_gauge("jobs_ready", &[("queue", q)], n as f64);
+            }
+            #[allow(clippy::cast_precision_loss)]
+            metrics::set_gauge("jobs_dead", &[], dead as f64);
+        }
+        Err(e) => tracing::debug!(error = %e, "queue depth query failed"),
+    }
+}
+
+/// Hourly cleanup the app role is allowed to do (M9). Content and audit retention
+/// run as the migrator via `platformctl retention` (append-only tables).
+pub async fn housekeeping(pool: &PgPool) {
+    use platform_core::metrics;
+    use platform_db::housekeeping as hk;
+    for (table, res) in [
+        (
+            "idempotency_keys",
+            hk::purge_idempotency_keys(pool, IDEMPOTENCY_TTL).await,
+        ),
+        ("jobs_dead", hk::purge_dead_jobs(pool, DEAD_JOB_TTL).await),
+    ] {
+        match res {
+            Ok(n) => {
+                #[allow(clippy::cast_precision_loss)]
+                metrics::add("housekeeping_deleted_total", &[("table", table)], n as f64);
+                if n > 0 {
+                    tracing::info!(table, deleted = n, "housekeeping");
+                }
+            }
+            Err(e) => tracing::warn!(table, error = %e, "housekeeping failed"),
+        }
+    }
 }
 
 /// One sweep: fail runs whose job lease expired and delete their jobs. Returns the run ids.

@@ -8,6 +8,7 @@ mod login;
 mod migrate;
 mod models;
 mod probe;
+mod retention;
 mod smoke;
 
 use std::path::PathBuf;
@@ -17,11 +18,7 @@ use clap::{Parser, Subcommand};
 use platform_core::config::{Config, Service};
 
 #[derive(Parser)]
-#[command(
-    name = "platformctl",
-    version,
-    about = "Agent Platform dev/ops CLI"
-)]
+#[command(name = "platformctl", version, about = "Agent Platform dev/ops CLI")]
 struct Cli {
     /// Env file to load before reading configuration.
     #[arg(long, global = true, default_value = ".env")]
@@ -47,9 +44,9 @@ enum Command {
         #[arg(long, default_value_t = 180)]
         wait_secs: u64,
     },
-    /// Print an access token for a dev user (dev only: direct grant on `platform-cli-dev`).
     /// Apply database migrations (uses DATABASE_MIGRATOR_URL).
     Migrate,
+    /// Print an access token for a dev user (dev only: direct grant on `platform-cli-dev`).
     Login {
         /// e.g. dev-developer
         username: String,
@@ -74,6 +71,22 @@ enum Command {
         /// Also evaluate two versions over the `platform-smoke` dataset (slow with local models).
         #[arg(long)]
         eval: bool,
+    },
+    /// Apply data retention (doc 05 §5) as platform_migrator: run content, audit rows,
+    /// archived agents' Keycloak clients. Schedule daily.
+    Retention {
+        /// Delete run messages/steps of runs finished more than this many days ago.
+        #[arg(long, default_value_t = 90)]
+        content_days: u32,
+        /// Delete `audit_log` / `tool_call_audit` rows older than this (min 30).
+        #[arg(long, default_value_t = 365)]
+        audit_days: u32,
+        /// Delete Keycloak clients of agents archived more than this many days ago.
+        #[arg(long, default_value_t = 30)]
+        archived_agent_days: u32,
+        /// Only count what would be deleted.
+        #[arg(long)]
+        dry_run: bool,
     },
     /// Local Ollama models.
     Models {
@@ -159,6 +172,24 @@ async fn main() -> anyhow::Result<()> {
                 eval,
             }
             .run()
+            .await
+        }
+        Command::Retention {
+            content_days,
+            audit_days,
+            archived_agent_days,
+            dry_run,
+        } => {
+            retention::run(
+                &config,
+                &http,
+                retention::Windows {
+                    content_days,
+                    audit_days,
+                    archived_agent_days,
+                },
+                dry_run,
+            )
             .await
         }
         Command::Models { action } => match action {

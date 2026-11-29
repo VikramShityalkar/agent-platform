@@ -56,7 +56,11 @@ pub fn app(readiness: Readiness, state: GatewayState) -> Router {
     let v1 = Router::new()
         .route("/tool-calls", post(tool_call))
         .with_state(state);
-    server::with_standard_layers(health::router(readiness).nest("/v1", v1))
+    // The gateway is internal-only (doc 07 §5), so `/metrics` is always served.
+    let root = health::router(readiness)
+        .nest("/v1", v1)
+        .merge(platform_core::metrics::router());
+    server::with_standard_layers(platform_core::metrics::http_layer(root, "tool-gateway"))
 }
 
 #[derive(Debug, Deserialize)]
@@ -144,6 +148,23 @@ pub async fn tool_call(
             deny.into_response()
         }
     };
+    platform_core::metrics::inc(
+        "tool_calls_total",
+        &[
+            // Tool names come from the request body: only label allowed calls (known
+            // tools) so unauthenticated callers cannot inflate label cardinality.
+            (
+                "tool",
+                if audit.decision == "allowed" {
+                    audit.tool_name.as_deref().unwrap_or("unknown")
+                } else {
+                    "-"
+                },
+            ),
+            ("decision", audit.decision),
+            ("code", audit.deny_code.unwrap_or("")),
+        ],
+    );
     if let Err(e) = tool_audit::record(&state.pool, &audit).await {
         // Audit is mandatory: never return success without it.
         tracing::error!(error = %e, "tool_call_audit write failed");

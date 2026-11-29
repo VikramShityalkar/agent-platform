@@ -27,6 +27,14 @@ An API-first platform to **define, identify, run, and evaluate AI agents**, writ
 
 The implementer's working rules live in [`/CLAUDE.md`](../CLAUDE.md).
 
+## Using and operating the platform
+
+| Document | For |
+|----------|-----|
+| [User Guide](guide/README.md) | Developers and integrators: agents, versions, runs, threads, delegated runs, tools, evaluations, identity operations, errors |
+| [Use cases](guide/use-cases.md) | Scenarios with ready-to-adapt configs, and when not to use the platform |
+| [Runbooks](runbooks/) | Operators: [secret rotation](runbooks/secret-rotation.md), [disable an agent](runbooks/disable-agent.md), [compromised agent / system-client alert](runbooks/compromised-agent.md), [Ollama capacity](runbooks/ollama-capacity.md), [retention](runbooks/retention.md), [monitoring](runbooks/monitoring.md), [Langfuse](runbooks/langfuse.md) |
+
 ## Review checklist
 
 Reviewers, please confirm or amend in particular:

@@ -163,6 +163,9 @@ pub struct Config {
     pub judge_model: Option<String>,
     pub public_base_url: Url,
     pub enable_swagger_ui: bool,
+    /// Serve `/metrics` on the public API port (default: not in prod — scrape the
+    /// gateway and worker admin ports, which are internal, or enable behind ingress rules).
+    pub api_metrics_enabled: bool,
     pub api_bind: SocketAddr,
     pub gateway_bind: SocketAddr,
     pub worker_admin_bind: SocketAddr,
@@ -282,6 +285,17 @@ impl Reader<'_> {
 fn fallback_url() -> Url {
     // A constant that always parses; only used after a problem was recorded.
     Url::parse("http://invalid.invalid/").unwrap_or_else(|_| unreachable!())
+}
+
+/// Why `value` is unacceptable as a production secret, if it is.
+fn weak_secret(value: &str) -> Option<&'static str> {
+    if value.starts_with("dev-") || value.contains("__GENERATE") || value == "changeme" {
+        Some("is a development placeholder")
+    } else if value.len() < 16 {
+        Some("is shorter than 16 characters")
+    } else {
+        None
+    }
 }
 
 impl Config {
@@ -429,6 +443,7 @@ impl Config {
             judge_model: r.raw("JUDGE_MODEL"),
             public_base_url: r.url("PUBLIC_BASE_URL", "http://localhost:8080"),
             enable_swagger_ui: r.bool("ENABLE_SWAGGER_UI", env != PlatformEnv::Prod),
+            api_metrics_enabled: r.bool("API_METRICS_ENABLED", env != PlatformEnv::Prod),
             api_bind: r.parse("API_BIND", SocketAddr::from(([0, 0, 0, 0], 8080))),
             gateway_bind: r.parse("GATEWAY_BIND", SocketAddr::from(([0, 0, 0, 0], 8081))),
             worker_admin_bind: r.parse("WORKER_ADMIN_BIND", SocketAddr::from(([0, 0, 0, 0], 8082))),
@@ -478,8 +493,60 @@ impl Config {
         if self.ollama.max_concurrency == 0 || self.worker_concurrency == 0 {
             p.push("OLLAMA_MAX_CONCURRENCY and WORKER_CONCURRENCY must be at least 1".to_owned());
         }
-        if self.env == PlatformEnv::Prod && self.enable_swagger_ui {
+        if self.env == PlatformEnv::Prod {
+            p.extend(self.prod_problems());
+        }
+        p
+    }
+
+    /// Production guard rails (doc 07 §4, M9): no dev placeholders or weak secrets,
+    /// TLS on public URLs, no developer conveniences.
+    fn prod_problems(&self) -> Vec<String> {
+        let mut p = Vec::new();
+        if self.enable_swagger_ui {
             p.push("ENABLE_SWAGGER_UI must be false in prod".to_owned());
+        }
+        let secrets: [(&str, Option<&Secret>); 4] = [
+            (
+                "KEYCLOAK_PROVISIONER_CLIENT_SECRET",
+                self.keycloak.provisioner_client_secret.as_ref(),
+            ),
+            (
+                "KEYCLOAK_PLATFORM_API_CLIENT_SECRET",
+                self.keycloak.platform_api_client_secret.as_ref(),
+            ),
+            ("LANGFUSE_SECRET_KEY", self.langfuse.secret_key.as_ref()),
+            ("OLLAMA_AUTH_HEADER", self.ollama.auth_header.as_ref()),
+        ];
+        for (key, value) in secrets {
+            if let Some(reason) = value.and_then(|v| weak_secret(v.expose())) {
+                p.push(format!("{key} {reason} (PLATFORM_ENV=prod)"));
+            }
+        }
+        for (key, url) in [
+            ("DATABASE_URL", self.database_url.as_ref()),
+            ("REDIS_URL", self.redis_url.as_ref()),
+        ] {
+            let pw = url
+                .and_then(|u| Url::parse(u.expose()).ok())
+                .and_then(|u| u.password().map(str::to_owned));
+            if let Some(reason) = pw.as_deref().and_then(weak_secret) {
+                p.push(format!("{key}: password {reason} (PLATFORM_ENV=prod)"));
+            }
+        }
+        if let Some(kek) = &self.agent_secret_kek
+            && let Ok(bytes) = BASE64.decode(kek.expose())
+            && bytes.windows(2).all(|w| w[0] == w[1])
+        {
+            p.push("AGENT_SECRET_KEK is a constant byte pattern (PLATFORM_ENV=prod)".to_owned());
+        }
+        for (key, url) in [
+            ("KEYCLOAK_ISSUER", &self.keycloak.issuer),
+            ("PUBLIC_BASE_URL", &self.public_base_url),
+        ] {
+            if url.scheme() != "https" {
+                p.push(format!("{key} must use https in prod"));
+            }
         }
         p
     }
@@ -675,17 +742,101 @@ mod tests {
         assert!(cfg.require(Service::Worker).is_ok());
     }
 
+    const PROD_URLS: [(&str, &str); 3] = [
+        ("PLATFORM_ENV", "prod"),
+        ("KEYCLOAK_ISSUER", "https://id.example.com/realms/agents"),
+        ("PUBLIC_BASE_URL", "https://agents.example.com"),
+    ];
+
+    fn prod(extra: &[(&str, &str)]) -> Result<Config, ConfigError> {
+        let mut all = PROD_URLS.to_vec();
+        all.extend_from_slice(extra);
+        Config::from_map(&map(&all))
+    }
+
     #[test]
     fn prod_defaults_and_swagger_rule() {
-        let cfg = Config::from_map(&map(&[("PLATFORM_ENV", "prod")])).unwrap();
+        let cfg = prod(&[]).unwrap();
         assert_eq!(cfg.log_format, LogFormat::Json);
         assert!(!cfg.enable_swagger_ui);
-        let err = Config::from_map(&map(&[
-            ("PLATFORM_ENV", "prod"),
-            ("ENABLE_SWAGGER_UI", "true"),
-        ]))
+        let err = prod(&[("ENABLE_SWAGGER_UI", "true")]).unwrap_err();
+        assert!(
+            err.problems.iter().any(|p| p.contains("ENABLE_SWAGGER_UI")),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn prod_rejects_plain_http_public_urls() {
+        let err = Config::from_map(&map(&[("PLATFORM_ENV", "prod")])).unwrap_err();
+        assert!(
+            err.problems
+                .iter()
+                .any(|p| p.contains("KEYCLOAK_ISSUER must use https"))
+        );
+        assert!(
+            err.problems
+                .iter()
+                .any(|p| p.contains("PUBLIC_BASE_URL must use https"))
+        );
+        // dev keeps working on localhost.
+        assert!(Config::from_map(&map(&[])).is_ok());
+    }
+
+    #[test]
+    fn prod_rejects_dev_and_weak_secrets_without_echoing_them() {
+        let err = prod(&[
+            (
+                "KEYCLOAK_PROVISIONER_CLIENT_SECRET",
+                "dev-provisioner-secret",
+            ),
+            ("KEYCLOAK_PLATFORM_API_CLIENT_SECRET", "short"),
+            (
+                "DATABASE_URL",
+                "postgres://app:dev-db-password-xyz@db/platform",
+            ),
+            ("AGENT_SECRET_KEK", KEK),
+        ])
         .unwrap_err();
-        assert!(err.problems[0].contains("ENABLE_SWAGGER_UI"));
+        let text = err.to_string();
+        assert!(
+            text.contains("KEYCLOAK_PROVISIONER_CLIENT_SECRET is a development placeholder"),
+            "{text}"
+        );
+        assert!(
+            text.contains("KEYCLOAK_PLATFORM_API_CLIENT_SECRET is shorter than 16"),
+            "{text}"
+        );
+        assert!(
+            text.contains("DATABASE_URL: password is a development placeholder"),
+            "{text}"
+        );
+        assert!(!text.contains("dev-provisioner-secret") && !text.contains("dev-db-password"));
+        // The same values are fine outside prod.
+        assert!(
+            Config::from_map(&map(&[
+                (
+                    "KEYCLOAK_PROVISIONER_CLIENT_SECRET",
+                    "dev-provisioner-secret"
+                ),
+                (
+                    "DATABASE_URL",
+                    "postgres://app:dev-db-password-xyz@db/platform"
+                ),
+            ]))
+            .is_ok()
+        );
+        // Strong values pass in prod.
+        assert!(
+            prod(&[
+                ("KEYCLOAK_PROVISIONER_CLIENT_SECRET", "q8V3n2Lr7Xc9Tz1Bw5Mk"),
+                (
+                    "DATABASE_URL",
+                    "postgres://app:Zt4pQ9wL2vR8xN6c@db/platform"
+                ),
+            ])
+            .is_ok()
+        );
     }
 
     #[test]

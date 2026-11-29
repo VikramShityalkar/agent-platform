@@ -30,7 +30,8 @@ use platform_worker::{
 };
 
 fn admin_app(readiness: Readiness) -> Router {
-    server::with_standard_layers(health::router(readiness))
+    // Admin port (WORKER_ADMIN_BIND, internal): health + `/metrics`.
+    server::with_standard_layers(health::router(readiness).merge(platform_core::metrics::router()))
 }
 
 fn readiness(config: &Config, pool: PgPool) -> anyhow::Result<Readiness> {

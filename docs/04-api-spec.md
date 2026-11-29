@@ -2,6 +2,8 @@
 
 The OpenAPI 3.1 document is **generated** from the Rust DTOs and handlers (`utoipa`, `#[derive(ToSchema)]` / `#[utoipa::path]`) and served at `GET /openapi.json`, with Swagger UI at `/docs`. This document is the human contract that the generated spec must match.
 
+> **Status (M9):** OpenAPI generation is **not implemented yet**: `/openapi.json` and `/docs` return 404 and the DTOs don't derive `ToSchema`. Until it lands, this document plus the [User Guide](guide/README.md) are the contract. Tracked in doc 10 §3 (M9).
+
 ## 1. Conventions
 
 - Base path: `/v1`. JSON only (`application/json; charset=utf-8`), except SSE (`text/event-stream`).

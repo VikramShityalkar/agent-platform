@@ -281,6 +281,8 @@ See [CLAUDE.md](CLAUDE.md) for the full conventions.
 | [09 Implementation plan](docs/09-implementation-plan.md) | Milestones and acceptance criteria |
 | [10 Decisions](docs/10-decisions-and-open-questions.md) | ADRs, open questions, implementation findings |
 
+**Using the platform:** the [User Guide](docs/guide/README.md) walks through agents, runs, threads, delegated runs, tools, evaluations and identity operations; [Use cases](docs/guide/use-cases.md) shows eleven scenarios with ready-to-adapt configs. **Operating it:** [runbooks](docs/runbooks/) for secret rotation, the kill switch, compromised agents, Ollama capacity, retention, monitoring and Langfuse.
+
 How Keycloak, Ollama and Langfuse actually behave, as verified against the real services, is recorded in [docs/spikes](docs/spikes).
 
 ## Troubleshooting

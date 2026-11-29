@@ -122,6 +122,7 @@ Loaded into a typed `Config` in `crates/core::config`; invalid config aborts sta
 | `DATABASE_MIGRATOR_URL` | `postgres://platform_migrator:…@localhost:5432/platform` | platformctl (migrations) |
 | `DEV_USER_PASSWORD`, `KEYCLOAK_ADMIN_PASSWORD` | generated | platformctl bootstrap/login (dev only) |
 | `ENABLE_SWAGGER_UI` | `true` | api |
+| `API_METRICS_ENABLED` | `true` (dev) / `false` (prod) | api (`/metrics` on the public port; gateway and worker admin ports always serve it) |
 
 ## 6. Build & container images
 
@@ -136,7 +137,8 @@ Loaded into a typed `Config` in `crates/core::config`; invalid config aborts sta
 - Migrations as a pre-deploy Job (`platformctl migrate`) using `platform_migrator`.
 - Keycloak: Keycloak Operator, HA with external Postgres; realm config as code (realm import for bootstrap + `keycloak-config-cli` or Terraform `keycloak` provider for ongoing changes, excluding `platform.managed` agent clients).
 - Langfuse: official Helm chart, or Langfuse Cloud (set `LANGFUSE_BASE_URL`; nothing else changes).
-- Platform metrics: OTel/Prometheus (`metrics` + `metrics-exporter-prometheus`): run counts by status and provider, queue depth, run duration, tokens by provider/model, LLM time-to-first-token, gateway decisions by code, Keycloak token latency, Langfuse export drops.
+- Platform metrics (M9): Prometheus text format from a small in-house registry (`crates/core::metrics`, no metrics crates) on `/metrics`: HTTP requests by status, runs finished by status/error code, tokens, queue depth (`jobs_ready`, `jobs_dead`; use `jobs_ready{queue="runs"}` for KEDA), gateway decisions by code, reconciler findings, system-client changes, housekeeping deletes. Not yet: per-provider/model labels, time-to-first-token (in Langfuse), Keycloak token latency, Langfuse export drops. Catalogue and alerts: [runbooks/monitoring.md](runbooks/monitoring.md).
+- Retention: schedule `platformctl retention` daily as a `CronJob` with `DATABASE_MIGRATOR_URL` ([runbooks/retention.md](runbooks/retention.md)).
 - Backups: Postgres PITR (includes the job queue); Keycloak DB (contains agent clients); Langfuse per its docs.
 
 ## 8. CI

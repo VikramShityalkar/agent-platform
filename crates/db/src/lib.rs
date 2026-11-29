@@ -6,6 +6,7 @@ pub mod agents;
 pub mod audit;
 pub mod conversation;
 pub mod evaluations;
+pub mod housekeeping;
 pub mod idempotency;
 pub mod identities;
 pub mod outbox;

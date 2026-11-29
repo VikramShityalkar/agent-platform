@@ -260,7 +260,9 @@ Verified at M8 ([`docs/spikes/keycloak-token-exchange.md`](spikes/keycloak-token
   2. otherwise a dedicated realm for agents with cross-realm token validation (heavier; rejected for MVP);
   3. at minimum: the provisioner code refuses to touch any client whose `clientId` doesn't start with `agent-` and lacks `platform.managed=true`, and Keycloak admin events are alerted on for non-`agent-*` client changes by `platform-provisioner`.
 
-  Confirmed at M1 (spike #15): with `manage-clients` the provisioner **can** modify `platform-api`. Mitigation 3 is mandatory from M2; FGAP v2 is evaluated at M9.
+  Confirmed at M1 (spike #15): with `manage-clients` the provisioner **can** modify `platform-api`. Mitigation 3 is mandatory from M2.
+
+  **M9 status:** FGAP v2 was not adopted (not yet spiked against Keycloak 26.8; it must keep the one cross-client permission M8 needs, attaching `tool:*` scopes to `platform-api`). The fallback is mitigation 3 in full: the code guard, plus an alert implemented in the API reconciler instead of an admin-event consumer. Every API replica fingerprints the security-relevant settings of `platform-api`, `tool-gateway` and `platform-provisioner` every 5 min (flows, client type, redirect URIs, web origins, attributes, default scopes, protocol mappers, non-`tool:*` optional scopes; never the secret) and logs `ERROR` + increments `keycloak_system_client_changes_total` on any change. Production must also keep Keycloak admin events on. Runbook: [compromised-agent.md](runbooks/compromised-agent.md).
 - The provisioner cannot create protocol mappers (spike #2); this is a useful restriction, not a gap — keep agent claims in shared scopes.
 - Verified at M3: the provisioner **can** create and delete plain client scopes (enough for `tool:<name>`), but gets 403 for scopes with protocol mappers. The code only creates/deletes scopes named `tool:*` (guard), so system scopes like `platform-principal` can't be touched through it.
 - Rotate `platform-provisioner` and `platform-api` secrets via ops runbook; never commit real secrets (realm import uses dev-only placeholders).
