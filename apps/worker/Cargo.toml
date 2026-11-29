@@ -1,0 +1,42 @@
+[package]
+name = "platform-worker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+platform-core.workspace = true
+platform-auth.workspace = true
+platform-db.workspace = true
+platform-eval.workspace = true
+platform-llm.workspace = true
+platform-llm-ollama.workspace = true
+platform-observability.workspace = true
+platform-queue.workspace = true
+platform-tools.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+dotenvy.workspace = true
+futures-util.workspace = true
+rand.workspace = true
+redis.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+platform-api.workspace = true
+tool-gateway = { path = "../tool-gateway" }
+keycloak-admin.workspace = true
+tower.workspace = true
+wiremock.workspace = true

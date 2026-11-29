@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.agents SET status = $2, row_version = row_version + 1, updated_at = now(),\n               archived_at = CASE WHEN $2 = 'archived' THEN now() ELSE archived_at END\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d6c56c8f05ed6c50240f02014ea066aa5a37c4994d83656d39a0e55195f78859"
+}

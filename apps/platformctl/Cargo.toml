@@ -1,0 +1,32 @@
+[package]
+name = "platformctl"
+description = "Dev/ops CLI for the Agent Platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+platform-core.workspace = true
+keycloak-admin.workspace = true
+platform-db.workspace = true
+platform-observability.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+clap.workspace = true
+dotenvy.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokio.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true

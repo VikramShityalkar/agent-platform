@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.agent_versions SET status = 'superseded'\n           WHERE agent_id = $1 AND status = 'published' AND version <> $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a89aa3a92878c8ef1ab59607a046cd9426e6ca345dab909bed1f32dcb75f91d4"
+}

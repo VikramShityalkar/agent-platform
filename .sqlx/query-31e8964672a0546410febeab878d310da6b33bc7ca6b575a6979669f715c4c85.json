@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.runs SET status = $3, output = $4, error = $5, usage = $6, cost_usd = $7::float8::numeric,\n               finished_at = now()\n           WHERE id = $1 AND status = ANY ($2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray",
+        "Text",
+        "Jsonb",
+        "Jsonb",
+        "Jsonb",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "31e8964672a0546410febeab878d310da6b33bc7ca6b575a6979669f715c4c85"
+}

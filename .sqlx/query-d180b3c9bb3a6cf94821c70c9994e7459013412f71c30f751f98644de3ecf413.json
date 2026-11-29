@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO platform.agent_versions (agent_id, version, status, config, config_hash, tool_scopes, notes, created_by)\n           VALUES ($1, $2, 'draft', $3, $4, $5, $6, $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Jsonb",
+        "Text",
+        "TextArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d180b3c9bb3a6cf94821c70c9994e7459013412f71c30f751f98644de3ecf413"
+}

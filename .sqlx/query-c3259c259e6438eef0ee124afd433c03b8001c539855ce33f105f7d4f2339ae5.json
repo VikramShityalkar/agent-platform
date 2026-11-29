@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.agents SET latest_version = latest_version + 1, row_version = row_version + 1,\n               updated_at = now()\n           WHERE id = $1 RETURNING latest_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "latest_version",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c3259c259e6438eef0ee124afd433c03b8001c539855ce33f105f7d4f2339ae5"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.evaluation_items SET status = $2, scores = $3, error = $4 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Jsonb",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cf3aba22fc394c678d3ec72d300c6528f8020246ec6ddaf16e501b8cd5b18439"
+}

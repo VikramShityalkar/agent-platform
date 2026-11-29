@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO platform.tools (id, name, kind, description, input_schema, config_schema, side_effects,\n                                       delegation, timeout_ms, enabled, keycloak_scope_id)\n           VALUES ($1, $2, 'builtin', $3, $4, $5, $6, '{\"allowed\": true, \"required_role\": null}', $7, true, $8)\n           ON CONFLICT (name) DO UPDATE SET\n               description = EXCLUDED.description, input_schema = EXCLUDED.input_schema,\n               config_schema = EXCLUDED.config_schema, side_effects = EXCLUDED.side_effects,\n               timeout_ms = EXCLUDED.timeout_ms, delegation = EXCLUDED.delegation,\n               keycloak_scope_id = COALESCE(EXCLUDED.keycloak_scope_id, platform.tools.keycloak_scope_id),\n               row_version = platform.tools.row_version + 1, updated_at = now()\n           WHERE platform.tools.kind = 'builtin'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Jsonb",
+        "Text",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3a700c59e647f5bd8db835187926b5d8e664e04182c0ffec7b5dea1df446ea92"
+}

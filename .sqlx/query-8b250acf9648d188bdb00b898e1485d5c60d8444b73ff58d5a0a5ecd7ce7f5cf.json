@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id, a.name, a.slug, a.description, a.status, a.owner_sub, a.owner_username,\n                  a.published_version, a.latest_version, a.max_concurrency, a.row_version,\n                  a.created_at, a.updated_at,\n                  i.client_id, i.status AS identity_status, i.allowed_scopes,\n                  i.credential_type, i.credential_rotated_at\n           FROM platform.agents a JOIN platform.agent_identities i ON i.agent_id = a.id\n           WHERE ($1::text IS NULL OR a.status = $1)\n             AND ($2::text IS NULL OR a.owner_sub = $2)\n             AND ($3::text IS NULL OR a.name ILIKE $3)\n             AND ($4::text IS NULL OR a.id < $4)\n           ORDER BY a.id DESC\n           LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "owner_sub",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "owner_username",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "published_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 8,
+        "name": "latest_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "max_concurrency",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "row_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "client_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "identity_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "allowed_scopes",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 16,
+        "name": "credential_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "credential_rotated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "8b250acf9648d188bdb00b898e1485d5c60d8444b73ff58d5a0a5ecd7ce7f5cf"
+}

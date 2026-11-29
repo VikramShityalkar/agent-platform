@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.agents SET published_version = $2, row_version = row_version + 1, updated_at = now()\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f9d56de340964ccaea2ecae7888c2afe09dead8c5b28b5e460595b38b0d1377b"
+}

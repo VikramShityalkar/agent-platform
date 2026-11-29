@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.outbox SET delivered_at = now(), attempts = attempts + 1, last_error = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ccc1a26a30b564f429df6ecc6bd240d9ea33389a292ea97c49c101b1400b7341"
+}

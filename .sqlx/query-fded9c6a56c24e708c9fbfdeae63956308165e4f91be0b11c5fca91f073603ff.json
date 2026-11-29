@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT decision, deny_code, outcome, tool_name, agent_id, input_hash FROM platform.tool_call_audit\n         WHERE request_id = $1 ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "decision",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "deny_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "outcome",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "tool_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "agent_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "input_hash",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "fded9c6a56c24e708c9fbfdeae63956308165e4f91be0b11c5fca91f073603ff"
+}

@@ -1,0 +1,16 @@
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.2633266Z","message":{"role":"assistant","content":"The"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.2856038Z","message":{"role":"assistant","content":" result"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.3006576Z","message":{"role":"assistant","content":" of"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.3273181Z","message":{"role":"assistant","content":" "},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.3475905Z","message":{"role":"assistant","content":"1"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.3679366Z","message":{"role":"assistant","content":"7"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.3881864Z","message":{"role":"assistant","content":"*"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.4083438Z","message":{"role":"assistant","content":"2"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.4283576Z","message":{"role":"assistant","content":"3"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.4487512Z","message":{"role":"assistant","content":" is"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.469027Z","message":{"role":"assistant","content":" "},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.4891441Z","message":{"role":"assistant","content":"3"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.5093967Z","message":{"role":"assistant","content":"9"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.5286464Z","message":{"role":"assistant","content":"1"},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.5493845Z","message":{"role":"assistant","content":"."},"done":false}
+{"model":"qwen2.5:3b","created_at":"2026-11-27T17:07:14.5700037Z","message":{"role":"assistant","content":""},"done":true,"done_reason":"stop","total_duration":1457038600,"load_duration":7443200,"prompt_eval_count":198,"prompt_eval_cached_count":3,"prompt_eval_duration":1131149000,"eval_count":16,"eval_duration":305719000}

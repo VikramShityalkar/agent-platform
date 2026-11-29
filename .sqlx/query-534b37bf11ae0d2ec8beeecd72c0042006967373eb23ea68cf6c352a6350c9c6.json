@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM platform.jobs WHERE dedup_key = $1 AND (locked_until IS NULL OR locked_until < now())",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "534b37bf11ae0d2ec8beeecd72c0042006967373eb23ea68cf6c352a6350c9c6"
+}

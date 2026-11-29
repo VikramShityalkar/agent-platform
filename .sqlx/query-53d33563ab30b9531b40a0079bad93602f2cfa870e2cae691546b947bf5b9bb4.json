@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.agent_identities SET status = $2, disabled_reason = $3, drift_details = $4,\n               row_version = row_version + 1, updated_at = now()\n           WHERE agent_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "53d33563ab30b9531b40a0079bad93602f2cfa870e2cae691546b947bf5b9bb4"
+}

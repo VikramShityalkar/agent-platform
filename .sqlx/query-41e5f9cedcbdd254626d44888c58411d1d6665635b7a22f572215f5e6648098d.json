@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT run_id AS \"run_id!\" FROM platform.evaluation_items\n           WHERE evaluation_id = $1 AND status = 'running' AND run_id IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "run_id!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "41e5f9cedcbdd254626d44888c58411d1d6665635b7a22f572215f5e6648098d"
+}

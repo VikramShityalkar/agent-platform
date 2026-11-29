@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO platform.evaluation_items (evaluation_id, dataset_item_id, repetition, input, expected_output, status)\n               VALUES ($1, $2, $3, $4, $5, 'pending') ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4",
+        "Jsonb",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ba1f1e73a8c41d5b28f6205b1d47b68c7f94ee5a62231a31573d9a295ceb33a1"
+}

@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.run_id, m.seq, m.role, m.parts, m.provider_raw, m.created_at\n           FROM platform.run_messages m JOIN platform.runs r ON r.id = m.run_id\n           WHERE m.thread_id = $1 AND ($2::text IS NULL OR m.run_id <> $2)\n           ORDER BY r.created_at, m.run_id, m.seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "run_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "seq",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "role",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "parts",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "provider_raw",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "64e2a7c745ba35f1ef617f5225251f9f66c56eb2b4ad24f0aa64afbfb431c909"
+}

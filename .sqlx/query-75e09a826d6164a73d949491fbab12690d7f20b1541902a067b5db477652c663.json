@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM platform.idempotency_keys WHERE principal_sub = $1 AND endpoint = $2 AND key = $3\n         AND response_status IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "75e09a826d6164a73d949491fbab12690d7f20b1541902a067b5db477652c663"
+}

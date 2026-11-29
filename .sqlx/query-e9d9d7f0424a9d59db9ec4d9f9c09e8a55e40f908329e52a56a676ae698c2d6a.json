@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.evaluation_items SET status = 'cancelled' WHERE evaluation_id = $1 AND status = 'pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e9d9d7f0424a9d59db9ec4d9f9c09e8a55e40f908329e52a56a676ae698c2d6a"
+}

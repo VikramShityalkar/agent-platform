@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.jobs SET locked_by = NULL, locked_until = NULL, attempts = GREATEST(attempts - 1, 0),\n               run_after = now() + make_interval(secs => $2)\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f63b10c9534066213d9c0b68853d63758c302c4888c42b21473de4d00043dbe3"
+}

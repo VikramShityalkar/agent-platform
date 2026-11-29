@@ -1,0 +1,181 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.agent_id, r.agent_version, r.thread_id, r.provider, r.model, r.mode, r.source, r.status,\n                  r.initiated_by_type, r.initiated_by_sub, r.initiated_by_username, r.input, r.output, r.error,\n                  r.effective_limits, r.usage, r.cost_usd::float8 AS \"cost_usd!\", r.langfuse_trace_id, r.metadata, r.tags,\n                  r.queued_at, r.started_at, r.finished_at, r.created_at, a.owner_sub AS agent_owner_sub\n           FROM platform.runs r JOIN platform.agents a ON a.id = r.agent_id\n           WHERE ($1::text IS NULL OR r.agent_id = $1)\n             AND ($2::text IS NULL OR r.status = $2)\n             AND ($3::text IS NULL OR r.source = $3)\n             AND ($4::text IS NULL OR r.initiated_by_sub = $4)\n             AND ($5::text IS NULL OR r.thread_id = $5)\n             AND ($6::text IS NULL OR $6 = ANY (r.tags))\n             AND ($7::timestamptz IS NULL OR r.created_at >= $7)\n             AND ($8::timestamptz IS NULL OR r.created_at < $8)\n             AND ($9::text IS NULL OR r.id < $9)\n           ORDER BY r.id DESC LIMIT $10",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "agent_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "agent_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "thread_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "provider",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "model",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "mode",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "source",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "initiated_by_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "initiated_by_sub",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "initiated_by_username",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "input",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 13,
+        "name": "output",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 14,
+        "name": "error",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 15,
+        "name": "effective_limits",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 16,
+        "name": "usage",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 17,
+        "name": "cost_usd!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 18,
+        "name": "langfuse_trace_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "metadata",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 20,
+        "name": "tags",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 21,
+        "name": "queued_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 22,
+        "name": "started_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 23,
+        "name": "finished_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 24,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 25,
+        "name": "agent_owner_sub",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "e3b64afe2db8d337d9213deaf521e04f56002f6fd4d9bd983068348229fd6d7b"
+}
