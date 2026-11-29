@@ -1,0 +1,98 @@
+{
+  "realm": "agents",
+  "displayName": "Agent Platform",
+  "enabled": true,
+  "sslRequired": "external",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "bruteForceProtected": true,
+  "registrationAllowed": false,
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "viewer",
+        "description": "Read agents, runs, evaluations"
+      },
+      {
+        "name": "agent-operator",
+        "description": "Start runs of published agent versions",
+        "composite": true,
+        "composites": { "realm": ["viewer"] }
+      },
+      {
+        "name": "agent-developer",
+        "description": "Create and change own agents",
+        "composite": true,
+        "composites": { "realm": ["agent-operator"] }
+      },
+      {
+        "name": "platform-admin",
+        "description": "Everything",
+        "composite": true,
+        "composites": { "realm": ["agent-developer"] }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "platform-api",
+      "name": "Platform API (resource server)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "attributes": { "platform.system": "true" }
+    },
+    {
+      "clientId": "tool-gateway",
+      "name": "Tool gateway (audience for agent tokens)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "attributes": { "platform.system": "true" }
+    },
+    {
+      "clientId": "platform-provisioner",
+      "name": "Platform provisioner (manages agent-* clients)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "attributes": { "platform.system": "true" }
+    },
+    {
+      "clientId": "platform-cli",
+      "name": "Platform CLI / Swagger UI (humans)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:8080/*", "http://127.0.0.1/*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "platform.system": "true",
+        "pkce.code.challenge.method": "S256",
+        "oauth2.device.authorization.grant.enabled": "true"
+      }
+    }
+  ]
+}

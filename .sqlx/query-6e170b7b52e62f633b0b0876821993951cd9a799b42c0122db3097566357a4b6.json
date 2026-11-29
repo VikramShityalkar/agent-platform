@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.agent_versions SET status = 'retired', retired_at = now()\n           WHERE agent_id = $1 AND version = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6e170b7b52e62f633b0b0876821993951cd9a799b42c0122db3097566357a4b6"
+}

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO platform.evaluations (id, agent_id, agent_version, dataset_name, name, status, scorers, thresholds,\n               concurrency, repetitions, allow_side_effects, langfuse_dataset_run_name, created_by)\n           VALUES ($1, $2, $3, $4, $5, 'queued', $6, $7, $8, $9, $10, $11, $12)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Jsonb",
+        "Int4",
+        "Int4",
+        "Bool",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "90f70e2f93e217c857d05ff751afb8128480e526a88e52aaaf18f9b70c05c5da"
+}

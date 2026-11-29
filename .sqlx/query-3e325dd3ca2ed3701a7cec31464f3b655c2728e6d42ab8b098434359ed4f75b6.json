@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.agent_identities SET allowed_scopes = $2, last_synced_at = now(),\n               row_version = row_version + 1, updated_at = now()\n           WHERE agent_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3e325dd3ca2ed3701a7cec31464f3b655c2728e6d42ab8b098434359ed4f75b6"
+}

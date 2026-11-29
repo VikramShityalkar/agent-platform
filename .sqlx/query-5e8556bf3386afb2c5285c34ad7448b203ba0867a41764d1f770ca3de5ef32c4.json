@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO platform.outbox (kind, payload, dedup_key) VALUES ($1, $2, $3)\n           ON CONFLICT (dedup_key) DO UPDATE SET payload = EXCLUDED.payload, attempts = 0,\n               next_attempt_at = now(), delivered_at = NULL, last_error = NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Jsonb",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5e8556bf3386afb2c5285c34ad7448b203ba0867a41764d1f770ca3de5ef32c4"
+}

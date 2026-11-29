@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.jobs SET locked_by = $2, locked_until = now() + make_interval(secs => $3),\n               attempts = attempts + 1\n           WHERE id = (\n               SELECT id FROM platform.jobs\n               WHERE queue = $1 AND run_after <= now()\n                 AND (locked_until IS NULL OR locked_until < now())\n               ORDER BY priority, run_after, id\n               FOR UPDATE SKIP LOCKED\n               LIMIT 1)\n           RETURNING id, queue, kind, payload, attempts, max_attempts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "queue",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "payload",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "attempts",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "max_attempts",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "517b5de9eea20f32dc762c38fcbdfc53a9d03f7b76242e790c39539a04bf9aaa"
+}

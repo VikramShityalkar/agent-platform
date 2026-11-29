@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.threads SET provider = COALESCE(provider, $3), last_run_id = $2,\n               run_count = run_count + 1, updated_at = now()\n           WHERE id = $1 RETURNING provider AS \"provider!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "provider!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "ff05d95d0d05d52d2d1a53baff084f7fdd93fcaae154b16b1c34448003c8a80d"
+}

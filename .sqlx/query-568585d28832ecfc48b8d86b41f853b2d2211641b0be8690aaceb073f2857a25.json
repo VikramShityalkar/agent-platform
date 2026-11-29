@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.idempotency_keys SET response_status = $4, response_body = $5\n         WHERE principal_sub = $1 AND endpoint = $2 AND key = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "568585d28832ecfc48b8d86b41f853b2d2211641b0be8690aaceb073f2857a25"
+}

@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, evaluation_id, dataset_item_id, repetition, input, expected_output, run_id, status, scores, error\n           FROM platform.evaluation_items WHERE evaluation_id = $1 ORDER BY dataset_item_id, repetition",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "evaluation_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "dataset_item_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "repetition",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "input",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 5,
+        "name": "expected_output",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 6,
+        "name": "run_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "scores",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 9,
+        "name": "error",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "99145f8f0e783e6837af9c3d261e774fd269716275b16f5f4c333e1f0af5dd57"
+}

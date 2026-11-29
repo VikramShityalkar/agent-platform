@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.evaluations\n           SET status = CASE WHEN status = 'cancelled' THEN 'cancelled' ELSE $2::text END,\n               aggregates = $3, threshold_results = $4,\n               passed = CASE WHEN status = 'cancelled' THEN NULL ELSE $5::bool END,\n               error = $6, finished_at = coalesce(finished_at, now())\n           WHERE id = $1 AND (status IN ('queued', 'running') OR (status = 'cancelled' AND aggregates = '{}'::jsonb))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Jsonb",
+        "Jsonb",
+        "Bool",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4e280f611fb4b1861eca8771f78d5b186edbde7aacea3835a913b31bb7391daa"
+}

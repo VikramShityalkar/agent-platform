@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.evaluations SET progress = $2, cost_usd = $3::float8::numeric, tokens = $4 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Jsonb",
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b74709fba5af9e2c9b831813d2b02e5a7784074508f0868fb68a10024cc441d3"
+}

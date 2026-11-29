@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO platform.runs (id, agent_id, agent_version, thread_id, provider, model, mode, source, evaluation_id,\n               allow_side_effects, status, initiated_by_type, initiated_by_sub, initiated_by_username, input,\n               effective_limits, langfuse_trace_id, metadata, tags)\n           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Jsonb",
+        "Text",
+        "Jsonb",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "86e171550a1947bfd678cd14c673732095108f048399ef20364540bcf8222018"
+}

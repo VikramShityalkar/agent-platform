@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH gone AS (\n               DELETE FROM platform.jobs WHERE id = $1 AND attempts >= max_attempts\n               RETURNING id, queue, kind, payload, attempts, created_at)\n           INSERT INTO platform.jobs_dead (id, queue, kind, payload, attempts, last_error, created_at)\n           SELECT id, queue, kind, payload, attempts, $2, created_at FROM gone\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0ed5707acc932e7d54fcf672e01d02cb04d948d15ee881e5cac999f2349eb06e"
+}

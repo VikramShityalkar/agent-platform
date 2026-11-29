@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.evaluations SET status = 'cancelled', finished_at = now() WHERE id = $1 AND status IN ('queued', 'running')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "95472db5c7a21911192ff4351dd9d0039ec2ccbcf13408f11a3dd39c0b1500f2"
+}

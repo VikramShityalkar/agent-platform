@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.agent_identities SET\n               keycloak_client_uuid = $2, service_account_sub = $3, secret_ciphertext = $4, kek_id = $5,\n               allowed_scopes = $6, status = 'active', credential_rotated_at = now(), last_synced_at = now(),\n               disabled_reason = NULL, drift_details = NULL, row_version = row_version + 1, updated_at = now()\n           WHERE agent_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Bytea",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d75c49b0e13be19a69824e7cbfdea7dffc566c1fea311de6c518b8329878523e"
+}

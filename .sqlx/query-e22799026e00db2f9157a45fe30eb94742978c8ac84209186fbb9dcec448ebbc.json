@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.tools SET\n               description = COALESCE($2, description),\n               input_schema = COALESCE($3, input_schema),\n               http_config = COALESCE($4, http_config),\n               timeout_ms = COALESCE($5, timeout_ms),\n               enabled = COALESCE($6, enabled),\n               row_version = row_version + 1, updated_at = now()\n           WHERE name = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Jsonb",
+        "Jsonb",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e22799026e00db2f9157a45fe30eb94742978c8ac84209186fbb9dcec448ebbc"
+}

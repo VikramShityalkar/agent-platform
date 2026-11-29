@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE platform.runs SET status = 'running', started_at = now(), heartbeat_at = now(), worker_id = $2\n           WHERE id = $1 AND status = 'queued'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "babeeccbed597d394af26b569e44f60923c73a1b8e6c7c7250a8ddb86ec6c8c8"
+}

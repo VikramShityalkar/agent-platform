@@ -1,0 +1,151 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, agent_id, agent_version, dataset_name, name, status, scorers, thresholds, concurrency, repetitions,\n                  allow_side_effects, progress, aggregates, threshold_results, passed, langfuse_dataset_run_name,\n                  cost_usd::float8 AS \"cost_usd!\", tokens, error, created_by, created_at, finished_at\n           FROM platform.evaluations\n           WHERE ($1::text IS NULL OR agent_id = $1) AND ($2::text IS NULL OR status = $2)\n             AND ($3::text IS NULL OR id < $3)\n           ORDER BY id DESC LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "agent_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "agent_version",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "dataset_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "scorers",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 7,
+        "name": "thresholds",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 8,
+        "name": "concurrency",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "repetitions",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "allow_side_effects",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "progress",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 12,
+        "name": "aggregates",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 13,
+        "name": "threshold_results",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 14,
+        "name": "passed",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 15,
+        "name": "langfuse_dataset_run_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "cost_usd!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 17,
+        "name": "tokens",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 18,
+        "name": "error",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 19,
+        "name": "created_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 21,
+        "name": "finished_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      false,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "a4b81a9d2cb73267b73b627fded308a16d2b448275bcc4010eb3808f19376725"
+}

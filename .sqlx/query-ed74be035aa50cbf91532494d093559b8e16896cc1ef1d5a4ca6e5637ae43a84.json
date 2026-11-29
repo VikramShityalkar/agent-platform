@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT s AS \"s!\" FROM platform.agent_versions, unnest(tool_scopes) AS s\n           WHERE agent_id = $1 AND status <> 'retired' ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "s!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ed74be035aa50cbf91532494d093559b8e16896cc1ef1d5a4ca6e5637ae43a84"
+}
